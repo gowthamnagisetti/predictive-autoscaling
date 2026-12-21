@@ -1,0 +1,13 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v && python3 compare.py
+      - run: docker build -t scale-demo:v1 .
+      - run: docker build --target transformer -t scale-demo:ml .
+      - run: docker run --rm --entrypoint python scale-demo:ml compare.py --transformer
